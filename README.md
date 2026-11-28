@@ -4,9 +4,8 @@
 
 **单文件、离线、无外部依赖。** 打开 `index.html` 即可使用。
 
-[在线试玩](https://silentmorningche.github.io/HumScore/) · [下载单文件](index.html)
+[在线试玩](https://silentmorningche.github.io/HumScore/)
 
-![界面预览](preview.png)
 
 ## 功能
 
@@ -42,36 +41,12 @@
   - `Enter`：触发左侧主按钮（如完成节奏）。
 - 输入框、下拉框、曲名编辑等处于焦点时，保持原生行为。
 
-## 本地运行
-
-```bash
-# 直接打开
-start index.html
-
-# 或起一个本地静态服务器
-python -m http.server 8000
-```
-
-然后访问 `http://localhost:8000/`。
-
-## 发布到 GitHub Pages
-
-1. 在 GitHub 新建仓库 `HumScore`。
-2. 上传 `index.html`、`README.md`、`LICENSE`、`preview.png`。`.nojekyll` 可选。
-3. 进入 **Settings → Pages**。
-4. Source 选择 **Deploy from a branch**，分支 `main`，目录 `/ (root)`。
-5. 保存后访问 `https://silentmorningche.github.io/HumScore/`。
-
-如果仓库名不同，请替换上面的 Pages 地址。
-
 ## 目录
 
 ```text
 index.html       单文件应用
-preview.png      README 预览图
 LICENSE          MIT
 README.md
-.nojekyll        GitHub Pages 静态部署
 ```
 
 ## 已知限制
