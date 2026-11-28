@@ -1436,6 +1436,12 @@ dialog::backdrop { background: rgba(4, 6, 8, .72); backdrop-filter: blur(7px); }
 .paper-shell > .paper{flex:1 1 auto}
 .app-copyright{margin:20px 0 6px;text-align:center;color:rgba(210,203,190,.42);font-family:var(--mono);font-size:9px;letter-spacing:.08em}
 .app-credit{margin:0 0 8px;text-align:center;color:rgba(210,203,190,.34);font-family:var(--mono);font-size:8.5px;letter-spacing:.04em}
+.metro-head-actions{display:flex;align-items:center;gap:8px}
+.metro-collapse-btn{width:26px;height:26px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.16s}
+.metro-collapse-btn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.metro-collapse-btn svg{width:14px;height:14px;transition:transform .2s}
+.metronome-card.collapsed .metro-collapse-btn svg{transform:rotate(180deg)}
+.metronome-card.collapsed .metro-body{display:none}
 </style>
 </head>
 <body>
@@ -1649,13 +1655,19 @@ dialog::backdrop { background: rgba(4, 6, 8, .72); backdrop-filter: blur(7px); }
       <section class="card metronome-card" id="metronomeCard">
         <div class="card-head">
           <span class="eyebrow">METRONOME</span>
-          <label class="switch-row compact">
-            <input id="metronomeToggle" type="checkbox">
-            <span class="switch-track"></span>
-            <span id="metroToggleLabel">启用</span>
-          </label>
+          <div class="metro-head-actions">
+            <label class="switch-row compact">
+              <input id="metronomeToggle" type="checkbox">
+              <span class="switch-track"></span>
+              <span id="metroToggleLabel">启用</span>
+            </label>
+            <button class="metro-collapse-btn" id="metroCollapseBtn" type="button" aria-expanded="true" aria-controls="metroBody" title="折叠节拍器">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+            </button>
+          </div>
         </div>
 
+        <div class="metro-body" id="metroBody">
         <div class="sound-row">
           <label class="switch-row compact">
             <input id="guideToggle" type="checkbox">
@@ -1702,6 +1714,7 @@ dialog::backdrop { background: rgba(4, 6, 8, .72); backdrop-filter: blur(7px); }
             <span class="switch-track"></span>
             <span>重音第一拍</span>
           </label>
+        </div>
         </div>
       </section>
 
@@ -1987,6 +2000,8 @@ const els = {
   clearBtn: $('#clearBtn'),
   metronomeToggle: $('#metronomeToggle'),
   metronomeCard: $('#metronomeCard'),
+  metroCollapseBtn: $('#metroCollapseBtn'),
+  metroBody: $('#metroBody'),
   metroToggleLabel: $('#metroToggleLabel'),
   metroPreview: $('#metroPreview'),
   metroBeat: $('#metroBeat'),
@@ -4221,6 +4236,14 @@ function scheduleMetroFlash(at, beat, accent) {
   }
 }
 
+function setMetroCollapsed(collapsed) {
+  state.metroCollapsed = !!collapsed;
+  els.metronomeCard.classList.toggle('collapsed', state.metroCollapsed);
+  els.metroCollapseBtn.setAttribute('aria-expanded', String(!state.metroCollapsed));
+  els.metroCollapseBtn.title = state.metroCollapsed ? '展开节拍器' : '折叠节拍器';
+  try { localStorage.setItem('humscore:metroCollapsed', state.metroCollapsed ? '1' : '0'); } catch (_) {}
+}
+
 function syncMetronomeUI() {
   if (!els.metronomeCard) return;
   state.bpm = getBpm();
@@ -5769,6 +5792,7 @@ function wireEvents() {
     queueSettingsRender();
   });
 
+  els.metroCollapseBtn.addEventListener('click', () => setMetroCollapsed(!state.metroCollapsed));
   els.metronomeToggle.addEventListener('change', () => {
     if (state.metroPreviewActive) stopMetronome();
     syncMetronomeUI();
@@ -5926,6 +5950,7 @@ function applyInitialSettings() {
 }
 
 function boot() {
+  try { setMetroCollapsed(localStorage.getItem('humscore:metroCollapsed') === '1'); } catch (_) { setMetroCollapsed(false); }
   applyInitialSettings();
   wireEvents();
   renderScore();
@@ -5962,6 +5987,6 @@ function boot() {
 
 boot();
 
-</script>>>>>>>>
+</script>
 </body>
 </html>
